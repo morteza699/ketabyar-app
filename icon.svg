@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="کتاب‌یار">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#B87432"/>
+      <stop offset=".55" stop-color="#945520"/>
+      <stop offset="1" stop-color="#683915"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFCF4"/>
+      <stop offset="1" stop-color="#F0DFC2"/>
+    </linearGradient>
+    <linearGradient id="ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#578E70"/>
+      <stop offset="1" stop-color="#3F6A52"/>
+    </linearGradient>
+    <clipPath id="sq"><rect width="512" height="512" rx="112"/></clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="512" height="512" fill="url(#bg)"/>
+    <circle cx="424" cy="60" r="200" fill="#FFD9A0" opacity=".16"/>
+    <circle cx="52" cy="476" r="180" fill="#3B1E0A" opacity=".26"/>
+    <ellipse cx="256" cy="398" rx="196" ry="34" fill="#2A1305" opacity=".30"/>
+    <!-- back cover -->
+    <path d="M90 132 Q176 98 256 128 Q336 98 422 132 L422 392 Q336 362 256 398 Q176 362 90 392 Z" fill="#4B2710"/>
+    <!-- pages -->
+    <path d="M256 144 Q186 116 108 146 L108 372 Q186 344 256 376 Z" fill="url(#page)"/>
+    <path d="M256 144 Q326 116 404 146 L404 372 Q326 344 256 376 Z" fill="url(#page)"/>
+    <path d="M256 144 L256 376" stroke="#D8BF9C" stroke-width="7"/>
+    <!-- text lines -->
+    <g stroke="#D3B58C" stroke-width="10" stroke-linecap="round" fill="none">
+      <path d="M142 192 Q192 174 234 190"/>
+      <path d="M142 234 Q192 216 234 232"/>
+      <path d="M142 276 Q192 258 234 274"/>
+      <path d="M142 318 Q184 302 222 314"/>
+      <path d="M280 190 Q324 174 372 192"/>
+      <path d="M280 232 Q324 216 372 234"/>
+      <path d="M280 274 Q324 258 372 276"/>
+      <path d="M280 316 Q312 302 348 314"/>
+    </g>
+    <!-- bookmark ribbon -->
+    <path d="M302 118 L302 252 L321 232 L340 254 L340 122 Z" fill="url(#ribbon)" stroke="#365D47" stroke-width="4"/>
+    <!-- sparkle -->
+    <path d="M404 300 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9z" fill="#FBEFD9" opacity=".94"/>
+    <circle cx="384" cy="282" r="6" fill="#FBEFD9" opacity=".7"/>
+  </g>
+</svg>

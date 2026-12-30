@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="کتاب‌یار — وب‌اپ کتابخوان الکترونیکی آفلاین و خصوصی فارسی با کتابخانه، هایلایت، یادداشت، صدای دستگاه و توضیح هوشمند با کلید شخصی">
+  <meta name="theme-color" content="#9A5B25">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="کتاب‌یار">
+  <title>کتاب‌یار — وب‌اپ کتابخوان الکترونیکی</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- آیکون‌های خطی داخلی (بدون هیچ منبع بیرونی) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/><path d="M9 7.5h7M9 11h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3.5l1.7 4.3 4.3 1.7-4.3 1.7L12 15.5l-1.7-4.3L6 9.5l4.3-1.7L12 3.5Z"/><path d="M18.5 14.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2Z"/><path d="M5 15.5l.6 1.4 1.4.6-1.4.6L5 19.5l-.6-1.4L3 17.5l1.4-.6L5 15.5Z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+    <symbol id="i-storage" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.2L5.5 21V4.5a1 1 0 0 1 1-1Z"/></symbol>
+    <symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.2L5.5 21V4.5a1 1 0 0 1 1-1Z" fill="currentColor"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 .9h8a1 1 0 0 0 1-.9l1-13M9 7V4.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V7"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M4.5 19.5h15"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9L12 4.5 16.5 9M4.5 19.5h15"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.5 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.4 1.4"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.4-1.4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 6.5V4h16v2.5M12 4v16M8.5 20h7"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v10l-5 5H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M15 20v-4a1 1 0 0 1 1-1h4M8 9h8M8 13h5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M2.5 12H5M19 12h2.5M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></symbol>
+  </svg>
+
+  <div id="app">
+    <!-- ═══════════ کتابخانه ═══════════ -->
+    <section id="library-view" class="library-view">
+      <header class="lib-header">
+        <div class="brand">
+          <img src="./icon.svg" class="brand-mark" alt="" width="46" height="46">
+          <div class="brand-text">
+            <h1 class="brand-name">کتاب‌یار</h1>
+            <p class="brand-tag">وب‌اپ کتابخوان الکترونیکی</p>
+          </div>
+        </div>
+        <div class="lib-header-actions">
+          <button class="btn btn-ghost" id="btn-ai-queue" data-action="open-ai-queue" aria-label="صف سؤال‌های هوش مصنوعی">
+            <svg class="ic"><use href="#i-sparkles"/></svg><span class="btn-label">صف هوشمند</span><span class="badge" id="ai-queue-badge" hidden>۰</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-settings" data-action="open-settings" aria-label="تنظیمات">
+            <svg class="ic"><use href="#i-gear"/></svg><span class="btn-label">تنظیمات</span>
+          </button>
+          <button class="btn btn-primary" id="btn-add-book" data-action="open-add">
+            <svg class="ic"><use href="#i-plus"/></svg><span>افزودن کتاب</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="lib-main">
+        <section id="hero-continue" class="hero" hidden aria-label="ادامهٔ مطالعه"></section>
+
+        <section class="stats-row" aria-label="خلاصهٔ کتابخانه">
+          <div class="stat-card" id="stat-books">
+            <div class="stat-icon tint-amber"><svg class="ic"><use href="#i-book"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-books-value" data-count="0">۰</div>
+              <div class="stat-label">کتاب در کتابخانه</div>
+            </div>
+          </div>
+          <div class="stat-card" id="stat-today">
+            <div class="stat-icon tint-sage"><svg class="ic"><use href="#i-clock"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value"><span id="stat-today-value" data-minutes="0">۰</span><span class="stat-unit">از <span id="stat-goal-value">۲۰</span> دقیقه</span></div>
+              <div class="stat-label">مطالعهٔ امروز</div>
+              <div class="mini-progress" aria-hidden="true"><span id="stat-today-bar" style="width:0%"></span></div>
+            </div>
+          </div>
+          <div class="stat-card storage" id="stat-storage">
+            <div class="stat-icon tint-walnut"><svg class="ic"><use href="#i-storage"/></svg></div>
+            <div class="stat-body">
+              <div class="stat-value" id="stat-storage-value" data-bytes="0">— کیلوبایت</div>
+              <div class="stat-label">فضای واقعی اشغال‌شده در این دستگاه</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="lib-toolbar" aria-label="جستجو و فیلتر">
+          <label class="search-box">
+            <svg class="ic"><use href="#i-search"/></svg>
+            <input type="search" id="lib-search" placeholder="جستجو در عنوان یا نویسندهٔ کتاب‌ها…" autocomplete="off" aria-label="جستجو در کتاب‌ها">
+          </label>
+          <div class="chips" id="lib-filters" role="tablist" aria-label="فیلتر کتاب‌ها">
+            <button class="chip is-active" data-filter="all" role="tab" aria-selected="true">همه</button>
+            <button class="chip" data-filter="reading" role="tab" aria-selected="false">در حال مطالعه</button>
+            <button class="chip" data-filter="finished" role="tab" aria-selected="false">تمام‌شده</button>
+            <button class="chip" data-filter="pdf" role="tab" aria-selected="false">PDF</button>
+            <button class="chip" data-filter="text" role="tab" aria-selected="false">EPUB و متن</button>
+          </div>
+        </section>
+
+        <section id="books-grid" class="books-grid" aria-label="کتاب‌ها"></section>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-art">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <rect x="18" y="26" width="84" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 5" opacity=".45"/>
+              <path d="M42 46c6-3 12-3 18 0 6-3 12-3 18 0v28c-6-3-12-3-18 0-6-3-12-3-18 0V46Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M60 46v28" stroke="currentColor" stroke-width="2.5"/>
+            </svg>
+          </div>
+          <h3 id="empty-title">کتابخانه‌تان خالی است</h3>
+          <p id="empty-text">اولین کتاب PDF، EPUB یا متنی‌تان را اضافه کنید تا همین‌جا، کاملاً آفلاین و خصوصی بخوانید.</p>
+          <button class="btn btn-primary" data-action="open-add"><svg class="ic"><use href="#i-plus"/></svg><span>افزودن اولین کتاب</span></button>
+        </div>
+      </main>
+
+      <footer class="lib-footer">
+        <p class="footer-line"><span class="orn">✦</span> کاملاً آفلاین، خصوصی و بدون سرور <span class="orn">✦</span></p>
+        <p class="designer-credit">طراح و برنامه‌نویس: مرتضی زیار</p>
+      </footer>
+    </section>
+
+    <!-- ═══════════ کتاب‌خوان ═══════════ -->
+    <section id="reader-view" class="reader-view" hidden aria-label="کتاب‌خوان">
+      <header class="reader-top">
+        <div class="reader-top-row">
+          <button class="icon-btn" id="btn-reader-back" data-action="close-reader" aria-label="بازگشت به کتابخانه" title="بازگشت به کتابخانه"><svg class="ic"><use href="#i-back"/></svg></button>
+          <div class="reader-title-wrap">
+            <div class="reader-book-title" id="reader-book-title">—</div>
+            <div class="reader-book-sub" id="reader-book-sub">—</div>
+          </div>
+          <div class="reader-top-actions">
+            <button class="icon-btn" id="btn-bookmark" data-action="toggle-bookmark" aria-label="نشانک" title="افزودن نشانک"><svg class="ic"><use href="#i-bookmark"/></svg></button>
+            <button class="icon-btn" id="btn-drawer" data-action="open-drawer" aria-label="فهرست، جستجو و یادداشت‌ها" title="فهرست و ابزارها"><svg class="ic"><use href="#i-list"/></svg></button>
+            <button class="icon-btn" id="btn-aa" data-action="open-prefs" aria-label="قلم، تم و نمایش" title="قلم و تم"><span class="aa-glyph">Aa</span></button>
+          </div>
+        </div>
+        <div class="reader-progress-track" aria-hidden="true"><span id="reader-progress-fill"></span></div>
+      </header>
+
+      <div class="reader-body" id="reader-body">
+        <div class="reader-scroll" id="reader-scroll">
+          <div id="view-toggle" class="view-toggle" hidden role="tablist" aria-label="نوع نمایش">
+            <button data-viewmode="reflow" class="is-active" role="tab">متن بازچینی‌شده</button>
+            <button data-viewmode="original" role="tab">PDF اصلی</button>
+          </div>
+
+          <article id="reader-content" class="reader-page"></article>
+
+          <section id="pdf-view" class="pdf-view" hidden aria-label="نمای اصلی PDF">
+            <details class="pdf-enhance" id="pdf-enhance" open>
+              <summary><svg class="ic"><use href="#i-sparkles"/></svg> بهبود نمایش صفحه‌های اسکن‌شده <span class="enh-badge">آفلاین</span></summary>
+              <div class="pdf-enhance-grid">
+                <label class="enh-item" for="pdf-contrast">
+                  <span>کنتراست و وضوح <output id="pdf-contrast-val">۱۲۵٪</output></span>
+                  <input type="range" id="pdf-contrast" min="0.8" max="2.2" step="0.05" value="1.25">
+                </label>
+                <label class="enh-item" for="pdf-brightness">
+                  <span>روشنایی <output id="pdf-brightness-val">۱۰۰٪</output></span>
+                  <input type="range" id="pdf-brightness" min="0.7" max="1.4" step="0.05" value="1">
+                </label>
+                <label class="enh-toggle" for="pdf-deyellow"><input type="checkbox" id="pdf-deyellow" checked><span>حذف زردی کاغذ</span></label>
+                <label class="enh-toggle" for="pdf-smartdark"><input type="checkbox" id="pdf-smartdark"><span>دارک‌مود هوشمند صفحه</span></label>
+              </div>
+              <p class="enh-note"><svg class="ic"><use href="#i-info"/></svg> این بهبودها فقط نمایش را روی همین دستگاه بهتر می‌کنند. بازچینی و OCR متن فارسیِ اسکن‌های قدیمی به هوش مصنوعی/اینترنت نیاز دارد و آفلاین انجام نمی‌شود.</p>
+            </details>
+            <div id="pdf-pages" class="pdf-pages"></div>
+          </section>
+
+          <nav class="chapter-nav" id="chapter-nav" aria-label="پیمایش فصل‌ها">
+            <button class="btn btn-ghost btn-sm" id="btn-prev-chapter" data-action="prev-chapter"><svg class="ic"><use href="#i-chevron-right"/></svg><span>فصل قبلی</span></button>
+            <span class="chapter-indicator" id="chapter-indicator"></span>
+            <button class="btn btn-ghost btn-sm" id="btn-next-chapter" data-action="next-chapter"><span>فصل بعدی</span><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+          </nav>
+          <div class="reader-end-spacer"></div>
+        </div>
+      </div>
+
+      <div class="timer-pill" id="timer-pill" title="زمان مطالعهٔ امروز">
+        <svg class="ic"><use href="#i-clock"/></svg><span id="timer-pill-text">امروز ۰ دقیقه</span>
+      </div>
+
+      <footer class="reader-dock">
+        <button class="icon-btn dock-btn" id="dock-prev" data-action="prev-chapter" aria-label="فصل قبلی"><svg class="ic"><use href="#i-chevron-right"/></svg></button>
+        <div class="dock-center">
+          <div class="dock-progress-text" id="dock-progress-text">۰٪</div>
+          <div class="dock-progress-bar"><span id="dock-progress-fill"></span></div>
+        </div>
+        <button class="icon-btn dock-btn" id="dock-next" data-action="next-chapter" aria-label="فصل بعدی"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <span class="dock-sep" aria-hidden="true"></span>
+        <button class="icon-btn dock-btn" id="btn-tts" data-action="toggle-tts" aria-label="خواندن با صدا" title="بخوان برایم (آفلاین، با صدای دستگاه)"><svg class="ic"><use href="#i-speaker"/></svg></button>
+      </footer>
+    </section>
+
+    <!-- نوار شناور انتخاب متن -->
+    <div id="selection-bar" class="selection-bar" hidden role="toolbar" aria-label="ابزار متن انتخاب‌شده">
+      <button class="sel-btn" data-action="sel-highlight">هایلایت</button>
+      <div class="sel-colors" id="sel-colors" hidden>
+        <button class="sel-color c-yellow" data-action="sel-color" data-color="yellow" aria-label="هایلایت زرد" title="زرد"></button>
+        <button class="sel-color c-green" data-action="sel-color" data-color="green" aria-label="هایلایت سبز" title="سبز"></button>
+        <button class="sel-color c-pink" data-action="sel-color" data-color="pink" aria-label="هایلایت صورتی" title="صورتی"></button>
+      </div>
+      <button class="sel-btn" data-action="sel-note">یادداشت</button>
+      <button class="sel-btn sel-ai" data-action="sel-ai">توضیح هوشمند ✨</button>
+    </div>
+
+    <!-- پاپ‌اور ویرایش هایلایت -->
+    <div id="hl-pop" class="hl-pop" hidden role="dialog" aria-label="ویرایش هایلایت">
+      <div class="hl-pop-quote" id="hl-pop-quote"></div>
+      <div class="hl-pop-colors">
+        <button class="sel-color c-yellow" data-action="hl-recolor" data-color="yellow" aria-label="زرد"></button>
+        <button class="sel-color c-green" data-action="hl-recolor" data-color="green" aria-label="سبز"></button>
+        <button class="sel-color c-pink" data-action="hl-recolor" data-color="pink" aria-label="صورتی"></button>
+      </div>
+      <textarea id="hl-pop-note" class="input textarea" rows="2" placeholder="یادداشت شما…"></textarea>
+      <div class="hl-pop-actions">
+        <button class="btn btn-sm btn-primary" data-action="hl-save-note">ذخیره</button>
+        <button class="btn btn-sm btn-danger-ghost" data-action="hl-delete">حذف هایلایت</button>
+      </div>
+    </div>
+
+    <!-- کشوی ابزارهای کتاب -->
+    <div id="drawer-backdrop" class="backdrop" hidden data-action="close-drawer"></div>
+    <aside id="drawer" class="drawer" hidden aria-label="ابزارهای کتاب">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="drawer-title">فهرست و ابزارها</h2>
+        <button class="icon-btn" data-action="close-drawer" aria-label="بستن"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="drawer-tabs" id="drawer-tabs" role="tablist">
+        <button class="dtab is-active" data-drawer-tab="toc" role="tab">فهرست</button>
+        <button class="dtab" data-drawer-tab="search" role="tab">جستجو</button>
+        <button class="dtab" data-drawer-tab="bookmarks" role="tab">نشانک‌ها</button>
+        <button class="dtab" data-drawer-tab="highlights" role="tab">هایلایت‌ها</button>
+        <button class="dtab" data-drawer-tab="queue" role="tab">صف <span class="badge" id="drawer-queue-badge" hidden>۰</span></button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+    </aside>
+
+    <!-- مودال افزودن کتاب -->
+    <div id="modal-add" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+        <div class="modal-head">
+          <h2 id="modal-add-title">افزودن کتاب</h2>
+          <button class="icon-btn" data-action="close-modal" data-modal="modal-add" aria-label="بستن"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <div class="dropzone" id="dropzone">
+            <div class="dropzone-art"><svg class="ic"><use href="#i-book"/></svg></div>
+            <div class="dropzone-text">
+              <strong>فایل کتاب را اینجا رها کنید</strong>
+              <span>یا فایل PDF · EPUB · TXT · MD را از همین دستگاه انتخاب کنید. همه‌چیز داخل همین دستگاه می‌ماند.</span>
+            </div>
+            <button class="btn btn-primary" id="btn-pick-file" data-action="pick-file">انتخاب فایل</button>
+            <input type="file" id="file-input" accept=".pdf,.epub,.txt,.md,application/pdf,application/epub+zip,text/plain,text/markdown" multiple hidden>
+          </div>
+
+          <div class="or-divider"><span>یا افزودن از اینترنت</span></div>
+
+          <form id="url-form" class="url-form" novalidate>
+            <label class="field-label" for="url-input">افزودن PDF از لینک (https://…)</label>
+            <div class="url-row">
+              <input type="url" id="url-input" class="input" placeholder="مثال: https://example.com/book.pdf" inputmode="url" autocomplete="off" dir="ltr">
+              <button type="submit" class="btn btn-secondary" id="btn-url-add">دریافت و ذخیره</button>
+            </div>
+            <div class="url-progress" id="url-progress" hidden>
+              <div class="bar"><span id="url-progress-fill"></span></div>
+              <span id="url-progress-text">در حال دریافت…</span>
+            </div>
+            <div class="form-error" id="url-error" role="alert" hidden></div>
+            <p class="hint">فقط یک‌بار دانلود می‌شود و برای همیشه داخل همین دستگاه ذخیره می‌ماند؛ بعد از آن حتی بدون اینترنت می‌خوانید.</p>
+          </form>
+
+          <div class="sample-restore" id="sample-restore" hidden>
+            <button class="btn btn-ghost btn-block" data-action="restore-sample"><svg class="ic"><use href="#i-book"/></svg><span>افزودن دوبارهٔ کتاب نمونه</span></button>
+          </div>
+
+          <div class="processing" id="add-processing" hidden>
+            <span class="spinner" aria-hidden="true"></span><span id="add-processing-text">در حال پردازش…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- مودال تأیید بازچینی PDF -->
+    <div id="modal-reflow" class="modal-backdrop" hidden>
+      <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="modal-reflow-title">
+        <div class="modal-icon tint-amber"><svg class="ic"><use href="#i-type"/></svg></div>
+        <h2 id="modal-reflow-title">نسخهٔ بازچینی‌شده بسازیم؟</h2>
+        <p id="modal-reflow-text" class="modal-text"></p>
+        <div class="modal-actions-col">
+          <button class="btn btn-primary btn-block" id="btn-reflow-yes" data-action="reflow-yes">بله، با فونت جدید بازچینی کن</button>
+          <button class="btn btn-secondary btn-block" id="btn-reflow-no" data-action="reflow-no">نه، با ظاهر اصلی PDF نمایش بده</button>
+        </div>
+        <p class="hint center">بعداً هم داخل کتاب‌خوان می‌توانید بین «متن بازچینی‌شده» و «PDF اصلی» جابه‌جا شوید.</p>
+      </div>
+    </div>
+
+    <!-- مودال تأیید عمومی (حذف کتاب، بازیابی پشتیبان) -->
+    <div id="modal-confirm" class="modal-backdrop" hidden>
+      <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-icon tint-danger" id="confirm-icon"><svg class="ic"><use href="#i-trash"/></svg></div>
+        <h2 id="confirm-title">حذف کتاب</h2>
+        <div id="confirm-body" class="modal-text"></div>
+        <div class="modal-actions">
+          <button class="btn btn-danger" id="confirm-ok" data-action="confirm-ok">تأیید</button>
+          <button class="btn btn-ghost" id="confirm-cancel" data-action="confirm-cancel">انصراف</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- تنظیمات (هوش مصنوعی، پشتیبان‌گیری، درباره و امنیت) -->
+    <div id="modal-settings" class="modal-backdrop" hidden>
+      <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-head">
+          <h2 id="settings-title">تنظیمات</h2>
+          <button class="icon-btn" data-action="close-modal" data-modal="modal-settings" aria-label="بستن"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="settings-tabs" id="settings-tabs" role="tablist">
+          <button class="stab is-active" data-settings-tab="ai" role="tab">✨ هوش مصنوعی</button>
+          <button class="stab" data-settings-tab="backup" role="tab">پشتیبان‌گیری</button>
+          <button class="stab" data-settings-tab="about" role="tab">درباره و امنیت</button>
+        </div>
+        <div class="modal-body settings-body">
+          <section class="settings-panel" data-settings-panel="ai">
+            <div class="info-banner">
+              <svg class="ic"><use href="#i-info"/></svg>
+              <p>هوش مصنوعی در این اپ کاملاً اختیاری است: با کلید شخصی خودتان (BYOK) مستقیم به سرویس انتخابی وصل می‌شوید. <strong>کلید فقط در همین مرورگر (localStorage) ذخیره می‌شود</strong> و هیچ سرور واسطه یا ابری در میان نیست. در حالت آفلاین یا بدون کلید، سؤال‌ها در «صف سؤال‌های هوش مصنوعی» ذخیره می‌مانند.</p>
+            </div>
+            <label class="field-label" for="ai-provider">سرویس هوش مصنوعی</label>
+            <select id="ai-provider" class="input">
+              <option value="none">بدون سرویس (فقط صف آفلاین)</option>
+              <option value="openai">OpenAI</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="custom">سازگار با OpenAI (آدرس دلخواه)</option>
+            </select>
+            <div class="form-grid">
+              <div>
+                <label class="field-label" for="ai-endpoint">آدرس سرویس (Endpoint)</label>
+                <input type="url" id="ai-endpoint" class="input" dir="ltr" placeholder="https://api.openai.com/v1" autocomplete="off">
+              </div>
+              <div>
+                <label class="field-label" for="ai-model">نام مدل</label>
+                <input type="text" id="ai-model" class="input" dir="ltr" placeholder="gpt-4o-mini" autocomplete="off">
+              </div>
+            </div>
+            <label class="field-label" for="ai-key">کلید API شخصی شما</label>
+            <div class="url-row">
+              <input type="password" id="ai-key" class="input" dir="ltr" placeholder="sk-… / AIza…" autocomplete="off" spellcheck="false">
+              <button type="button" class="btn btn-primary" id="btn-ai-key-save" data-action="ai-key-save">ذخیره</button>
+              <button type="button" class="btn btn-ghost" id="btn-ai-key-clear" data-action="ai-key-clear">حذف کلید</button>
+            </div>
+            <p class="hint" id="ai-key-status"></p>
+            <p class="hint">این کلید فقط هنگام درخواستِ «توضیح هوشمند» و مستقیم به همان سرویس انتخابی فرستاده می‌شود و در فایل پشتیبان هم قرار نمی‌گیرد.</p>
+          </section>
+
+          <section class="settings-panel" data-settings-panel="backup" hidden>
+            <div class="backup-card">
+              <div class="backup-icon"><svg class="ic"><use href="#i-download"/></svg></div>
+              <div class="backup-text">
+                <h3>گرفتن پشتیبان JSON</h3>
+                <p>کتابخانه (عنوان‌ها، پیشرفت مطالعه، نشانک‌ها)، هایلایت‌ها، یادداشت‌ها، صف هوش مصنوعی، متن‌های بازچینی‌شده و تنظیمات را در یک فایل سبک ذخیره می‌کند.</p>
+                <p class="hint">⚠️ فایل‌های باینری سنگین PDF/EPUB (چند مگابایتی) و کلید API برای سبک ماندن فایل و امنیت، در پشتیبان قرار نمی‌گیرند؛ متن بازچینی‌شدهٔ کتاب‌ها همراه پشتیبان است.</p>
+                <button class="btn btn-primary" id="btn-backup-export" data-action="backup-export"><svg class="ic"><use href="#i-download"/></svg><span>دریافت پشتیبان JSON</span></button>
+              </div>
+            </div>
+            <div class="backup-card">
+              <div class="backup-icon"><svg class="ic"><use href="#i-upload"/></svg></div>
+              <div class="backup-text">
+                <h3>بازیابی از فایل پشتیبان</h3>
+                <p>کتاب‌ها، هایلایت‌ها، یادداشت‌ها و صف سؤال‌ها را از فایل JSON برمی‌گرداند. موارد هم‌شناسه جایگزین می‌شوند.</p>
+                <label class="btn btn-secondary file-btn" for="import-input"><svg class="ic"><use href="#i-upload"/></svg><span>انتخاب فایل پشتیبان (.json)</span></label>
+                <input type="file" id="import-input" accept=".json,application/json" hidden>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-panel" data-settings-panel="about" hidden>
+            <div class="about-hero">
+              <img src="./icon.svg" width="64" height="64" alt="" class="about-logo">
+              <div>
+                <h3 class="about-name">کتاب‌یار <span class="about-ver">نسخهٔ ۱٫۰</span></h3>
+                <p class="about-tag">وب‌اپ کتابخوان الکترونیکی آفلاین‌اول، خصوصی و فارسی — بدون حساب کاربری، بدون سرور، بدون ردیابی.</p>
+                <p class="designer-credit about-designer">طراح و برنامه‌نویس: مرتضی زیار</p>
+              </div>
+            </div>
+            <ul class="about-list">
+              <li><strong>داده‌های شما فقط روی همین دستگاه است:</strong> کتاب‌ها (فایل‌های اصلی PDF/EPUB/متن)، فصل‌های بازچینی‌شده، نشانک‌ها، هایلایت‌ها، یادداشت‌ها، صف هوش مصنوعی و پیشرفت مطالعه همه در IndexedDB مرورگر همین دستگاه نگهداری می‌شوند.</li>
+              <li><strong>آفلاین کامل:</strong> فونت وزیرمتن، pdf.js و JSZip همه محلی‌اند؛ اپ با Service Worker بدون اینترنت باز می‌شود. هیچ CDN یا ابزار ردیابی‌ای وجود ندارد.</li>
+              <li><strong>هوش مصنوعی فقط با اجازهٔ شما:</strong> تا وقتی خودتان کلید شخصی را در تنظیمات وارد نکنید، هیچ درخواستی به هیچ سرویس بیرونی فرستاده نمی‌شود؛ متن‌های انتخاب‌شده در صف محلی ذخیره می‌شوند.</li>
+              <li><strong>لینک PDF:</strong> فقط وقتی خودتان لینک را وارد می‌کنید، فایل همان‌بار دانلود و داخل دستگاه ذخیره می‌شود.</li>
+              <li><strong>پخش صدا:</strong> با موتور گفتار خود دستگاه و بدون اینترنت انجام می‌شود؛ در iPhone اگر صدایی نیامد، کلید بی‌صدا کنار دکمهٔ ولوم را خاموش کنید.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- مودال صف سؤال‌های هوش مصنوعی -->
+    <div id="modal-ai-queue" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiq-title">
+        <div class="modal-head">
+          <h2 id="aiq-title">صف سؤال‌های هوش مصنوعی ✨</h2>
+          <button class="icon-btn" data-action="close-modal" data-modal="modal-ai-queue" aria-label="بستن"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="modal-body">
+          <p class="hint" id="aiq-hint"></p>
+          <div id="aiq-list" class="aiq-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- شیت توضیح هوشمند -->
+    <div id="ai-sheet" class="sheet-backdrop" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ai-sheet-title">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h2 id="ai-sheet-title">توضیح هوشمند ✨</h2>
+          <button class="icon-btn" data-action="close-ai-sheet" aria-label="بستن"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="ai-passage" id="ai-passage"></div>
+        <div class="ai-modes" id="ai-modes">
+          <button class="ai-mode" data-ai-mode="simple"><strong>ساده توضیح بده</strong><small>مفهوم را ساده و کوتاه بگو</small></button>
+          <button class="ai-mode" data-ai-mode="example"><strong>مثال بزن</strong><small>یک مثال روشن و روزمره</small></button>
+          <button class="ai-mode" data-ai-mode="grammar"><strong>ترجمه + گرامر</strong><small>ترجمه و نکته‌های زبانی</small></button>
+        </div>
+        <div class="ai-status" id="ai-status"></div>
+        <div class="ai-answer" id="ai-answer" hidden></div>
+        <div class="ai-actions" id="ai-actions" hidden>
+          <button class="btn btn-primary" id="btn-ai-save-note" data-action="ai-save-note">ذخیره به‌عنوان یادداشت</button>
+          <button class="btn btn-ghost" data-action="close-ai-sheet">بستن</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شیت یادداشت -->
+    <div id="note-sheet" class="sheet-backdrop" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="note-sheet-title">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h2 id="note-sheet-title">یادداشت روی متن</h2>
+          <button class="icon-btn" data-action="close-note-sheet" aria-label="بستن"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="note-quote" id="note-quote"></div>
+        <textarea id="note-input" class="input textarea" rows="4" placeholder="یادداشت شما دربارهٔ این بخش…"></textarea>
+        <div class="sheet-actions">
+          <button class="btn btn-primary" id="btn-note-save" data-action="note-save">ذخیرهٔ یادداشت</button>
+          <button class="btn btn-ghost" data-action="close-note-sheet">انصراف</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- شیت قلم و تم -->
+    <div id="prefs-sheet" class="sheet-backdrop" hidden>
+      <div class="sheet sheet-prefs" role="dialog" aria-modal="true" aria-labelledby="prefs-title">
+        <div class="sheet-grab" aria-hidden="true"></div>
+        <div class="sheet-head">
+          <h2 id="prefs-title">قلم، تم و نمایش</h2>
+          <button class="icon-btn" data-action="close-prefs" aria-label="بستن"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="pref-group">
+          <div class="pref-label">تم مطالعه</div>
+          <div class="theme-grid" id="pref-themes">
+            <button class="theme-card" data-theme-pick="light"><span class="theme-preview tp-light">Aa</span><span class="tc-name">روشن</span><small>کاغذ سفید</small></button>
+            <button class="theme-card" data-theme-pick="sepia"><span class="theme-preview tp-sepia">Aa</span><span class="tc-name">سپیا</span><small>کرم گرم</small></button>
+            <button class="theme-card" data-theme-pick="dark"><span class="theme-preview tp-dark">Aa</span><span class="tc-name">دارک</span><small>ذغالی نرم</small></button>
+            <button class="theme-card" data-theme-pick="oled"><span class="theme-preview tp-oled">Aa</span><span class="tc-name">شب واقعی</span><small>OLED مشکی</small></button>
+          </div>
+        </div>
+        <div class="pref-group">
+          <div class="pref-label">قلم</div>
+          <div class="seg" id="pref-fonts">
+            <button data-font-pick="vazir" class="is-active">وزیرمتن</button>
+            <button data-font-pick="sans">سیستمی سنس</button>
+            <button data-font-pick="serif">سریف مطالعه</button>
+          </div>
+        </div>
+        <div class="pref-slider">
+          <div class="pref-row"><label for="pref-font-size">اندازهٔ متن</label><output id="pref-font-size-val">۱۸px</output></div>
+          <input type="range" id="pref-font-size" data-setting="fontSize" min="14" max="28" step="1" value="18">
+        </div>
+        <div class="pref-slider">
+          <div class="pref-row"><label for="pref-line-height">فاصلهٔ خطوط</label><output id="pref-line-height-val">۱٫۹</output></div>
+          <input type="range" id="pref-line-height" data-setting="lineHeight" min="1.5" max="2.4" step="0.05" value="1.9">
+        </div>
+        <div class="pref-slider">
+          <div class="pref-row"><label for="pref-width">عرض ستون متن</label><output id="pref-width-val">۶۸۰px</output></div>
+          <input type="range" id="pref-width" data-setting="width" min="480" max="900" step="20" value="680">
+        </div>
+        <div class="pref-group">
+          <div class="pref-label">جهت متن</div>
+          <div class="seg" id="pref-dirs">
+            <button data-dir-pick="rtl" class="is-active">راست‌به‌چپ (فارسی)</button>
+            <button data-dir-pick="ltr">چپ‌به‌راست (English)</button>
+          </div>
+        </div>
+        <div class="pref-slider">
+          <div class="pref-row"><label for="pref-goal">هدف مطالعهٔ روزانه</label><output id="pref-goal-val">۲۰ دقیقه</output></div>
+          <input type="range" id="pref-goal" data-setting="dailyGoal" min="5" max="120" step="5" value="20">
+        </div>
+        <p class="hint">پخش صدا با موتور گفتار خود دستگاه و بدون اینترنت انجام می‌شود؛ در iPhone اگر صدایی نیامد کلید بی‌صدا کنار دکمهٔ ولوم را خاموش کنید.</p>
+      </div>
+    </div>
+
+    <div id="toasts" class="toasts" aria-live="polite" aria-atomic="false"></div>
+  </div>
+
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
