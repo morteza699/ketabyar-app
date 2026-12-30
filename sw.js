@@ -1,5 +1,5 @@
 /* کتاب‌یار — Service Worker آفلاین‌اول (بدون هیچ CDN خارجی) */
-const CACHE_NAME = 'ketabyar-v2';
+const CACHE_NAME = 'ketabyar-v3';
 const NAV_NETWORK_TIMEOUT_MS = 2000;
 const APP_SHELL = [
   './',

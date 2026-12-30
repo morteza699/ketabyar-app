@@ -185,6 +185,12 @@
               </div>
               <p class="enh-note"><svg class="ic"><use href="#i-info"/></svg> این بهبودها فقط نمایش را روی همین دستگاه بهتر می‌کنند. بازچینی و OCR متن فارسیِ اسکن‌های قدیمی به هوش مصنوعی/اینترنت نیاز دارد و آفلاین انجام نمی‌شود.</p>
             </details>
+            <div id="pdf-zoom-bar" class="pdf-zoom-bar" role="group" aria-label="بزرگ‌نمایی PDF">
+              <button type="button" class="pdf-zoom-btn" id="pdf-zoom-out" data-action="pdf-zoom-out" aria-label="کوچک‌تر" title="کوچک‌تر (−۲۵٪)"><span aria-hidden="true">−</span></button>
+              <button type="button" class="pdf-zoom-value" id="pdf-zoom-value" data-action="pdf-zoom-reset" aria-label="تناسب با عرض (۱۰۰٪)" title="بازگشت به تناسب با عرض (۱۰۰٪)" aria-live="polite">۱۰۰٪</button>
+              <button type="button" class="pdf-zoom-btn" id="pdf-zoom-in" data-action="pdf-zoom-in" aria-label="بزرگ‌تر" title="بزرگ‌تر (+۲۵٪)"><span aria-hidden="true">+</span></button>
+              <button type="button" class="pdf-zoom-fit" id="pdf-zoom-fit" data-action="pdf-zoom-reset" title="تناسب با عرض صفحه">تناسب</button>
+            </div>
             <div id="pdf-pages" class="pdf-pages"></div>
           </section>
 

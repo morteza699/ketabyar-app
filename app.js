@@ -15,6 +15,12 @@
   const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 
   const DEFAULT_PDF_ENHANCE = { contrast: 1.25, brightness: 1, deyellow: true, smartdark: false };
+  const PDF_ZOOM_MIN = 0.5;
+  const PDF_ZOOM_MAX = 2.5;
+  const PDF_ZOOM_STEP = 0.25;
+  const PDF_ZOOM_DEFAULT = 1;
+  const PDF_CANVAS_MAX_DIM = 4096;       // سقف بُعد canvas برای iOS Safari
+  const PDF_CANVAS_MAX_AREA = 12000000;  // سقف مساحت پیکسل canvas (~۱۲ مگاپیکسل)
   const DEFAULT_SETTINGS = {
     theme: 'light',
     font: 'vazir',
@@ -286,6 +292,8 @@
     pdfDocBookId: null,
     pdfObserver: null,
     pdfEnhance: Object.assign({}, DEFAULT_PDF_ENHANCE),
+    pdfZoom: PDF_ZOOM_DEFAULT,
+    pdfRenderToken: 0,
     drawerTab: 'toc',
     inBookSearch: '',
     searchResults: [],
@@ -1678,25 +1686,122 @@
     applyPdfEnhanceUI();
   }
 
-  async function renderPdfPageCanvas(pageNum) {
+  function clampPdfZoom(z) {
+    const n = Number(z);
+    const v = isFinite(n) && n > 0 ? n : PDF_ZOOM_DEFAULT;
+    const stepped = Math.round(v / PDF_ZOOM_STEP) * PDF_ZOOM_STEP;
+    return Math.round(clamp(stepped, PDF_ZOOM_MIN, PDF_ZOOM_MAX) * 100) / 100;
+  }
+
+  function pdfBaseWidth() {
+    const wrap = $('#pdf-pages');
+    const w = (wrap && wrap.clientWidth) || 800;
+    return Math.min(w, 820);
+  }
+
+  function pdfPageCssWidth(zoom) {
+    return Math.max(1, Math.round(pdfBaseWidth() * clampPdfZoom(zoom == null ? state.pdfZoom : zoom)));
+  }
+
+  function updatePdfZoomUI() {
+    const zoom = clampPdfZoom(state.pdfZoom);
+    const badge = $('#pdf-zoom-value');
+    if (badge) badge.textContent = faNum(Math.round(zoom * 100)) + '٪';
+    const out = $('#pdf-zoom-out');
+    const inn = $('#pdf-zoom-in');
+    if (out) out.disabled = zoom <= PDF_ZOOM_MIN + 1e-6;
+    if (inn) inn.disabled = zoom >= PDF_ZOOM_MAX - 1e-6;
+  }
+
+  function applyPdfZoomLayout() {
+    const w = pdfPageCssWidth(state.pdfZoom);
+    $$('#pdf-pages .pdf-page').forEach((holder) => {
+      holder.style.width = w + 'px';
+      const cv = holder.querySelector('canvas');
+      if (cv) cv.style.width = w + 'px';
+    });
+    updatePdfZoomUI();
+  }
+
+  function pdfPagesInView(marginPx) {
+    const sc = $('#reader-scroll');
+    const pages = $$('#pdf-pages .pdf-page');
+    if (!sc || !pages.length) return [];
+    const scRect = sc.getBoundingClientRect();
+    const m = marginPx == null ? 420 : marginPx;
+    const out = [];
+    pages.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom >= scRect.top - m && r.top <= scRect.bottom + m) {
+        const p = parseInt(el.dataset.page, 10);
+        if (p) out.push(p);
+      }
+    });
+    return out;
+  }
+
+  function rerenderPdfPages() {
+    if (!state.pdfDoc) { updatePdfZoomUI(); return; }
+    state.pdfRenderToken++;
+    const visible = new Set(pdfPagesInView());
+    $$('#pdf-pages .pdf-page').forEach((holder) => {
+      holder.dataset.rendered = '';
+      holder.dataset.rendering = '';
+      const p = parseInt(holder.dataset.page, 10);
+      if (p && visible.has(p)) renderPdfPageCanvas(p, true);
+    });
+    applyPdfZoomLayout();
+  }
+
+  function setPdfZoom(nextZoom) {
+    const z = clampPdfZoom(nextZoom);
+    if (Math.abs(z - state.pdfZoom) < 1e-6) return;
+    state.pdfZoom = z;
+    const book = state.currentBook;
+    if (book) {
+      book.pdfZoom = z;
+      dbPut('books', book).catch(() => {});
+      const i = state.books.findIndex((b) => b.id === book.id);
+      if (i >= 0) state.books[i] = book;
+    }
+    updatePdfZoomUI();
+    applyPdfZoomLayout();
+    if (state.viewMode === 'original' && state.pdfDoc) rerenderPdfPages();
+  }
+
+  async function renderPdfPageCanvas(pageNum, force) {
     const holder = document.getElementById('pdf-page-' + pageNum);
     if (!holder) return;
-    if (holder.dataset.rendered === '1' || holder.dataset.rendering === '1') return;
+    if (!force && (holder.dataset.rendered === '1' || holder.dataset.rendering === '1')) return;
     const pdf = state.pdfDoc;
     if (!pdf) return;
+    const token = state.pdfRenderToken;
     holder.dataset.rendering = '1';
+    let page = null;
     try {
-      const page = await pdf.getPage(pageNum);
+      page = await pdf.getPage(pageNum);
+      if (token !== state.pdfRenderToken) return;
       const baseVp = page.getViewport({ scale: 1 });
-      const wrap = $('#pdf-pages');
-      const cssWidth = Math.min((wrap && wrap.clientWidth) || 800, 820);
+      const zoom = clampPdfZoom(state.pdfZoom);
+      const cssWidth = pdfPageCssWidth(zoom);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const scale = (cssWidth / baseVp.width) * dpr;
-      const vp = page.getViewport({ scale: scale });
+      let scale = (cssWidth / baseVp.width) * dpr;
+      let vp = page.getViewport({ scale });
+      // محافظ حافظهٔ canvas در iOS Safari: سقف بُعد و مساحت پیکسل
+      let shrink = 1;
+      if (vp.width > PDF_CANVAS_MAX_DIM) shrink = Math.min(shrink, PDF_CANVAS_MAX_DIM / vp.width);
+      if (vp.height > PDF_CANVAS_MAX_DIM) shrink = Math.min(shrink, PDF_CANVAS_MAX_DIM / vp.height);
+      const area = vp.width * vp.height;
+      if (area > PDF_CANVAS_MAX_AREA) shrink = Math.min(shrink, Math.sqrt(PDF_CANVAS_MAX_AREA / area));
+      if (shrink < 1) {
+        scale *= shrink;
+        vp = page.getViewport({ scale });
+      }
       const canvas = document.createElement('canvas');
+      canvas.dataset.zoom = String(zoom);
       canvas.width = Math.max(1, Math.floor(vp.width));
       canvas.height = Math.max(1, Math.floor(vp.height));
-      canvas.style.width = '100%';
+      canvas.style.width = cssWidth + 'px';
       canvas.style.height = 'auto';
       canvas.style.display = 'block';
       canvas.style.filter = pdfFilterString();
@@ -1704,6 +1809,8 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       await page.render({ canvasContext: ctx, viewport: vp }).promise;
+      if (token !== state.pdfRenderToken) return;
+      holder.style.width = cssWidth + 'px';
       holder.innerHTML = '';
       holder.appendChild(canvas);
       const meta = document.createElement('span');
@@ -1714,8 +1821,10 @@
       try { page.cleanup(); } catch (e) {}
     } catch (err) {
       console.warn('pdf page render failed', pageNum, err);
+    } finally {
+      if (token === state.pdfRenderToken) holder.dataset.rendering = '';
+      else if (page) { try { page.cleanup(); } catch (e) {} }
     }
-    holder.dataset.rendering = '';
   }
 
   async function renderOriginalPdf() {
@@ -1724,6 +1833,8 @@
     const pagesWrap = $('#pdf-pages');
     pagesWrap.innerHTML = '';
     destroyPdfDoc();
+    state.pdfZoom = clampPdfZoom(book.pdfZoom || PDF_ZOOM_DEFAULT);
+    updatePdfZoomUI();
     const fileRec = await dbGet('files', book.id);
     if (!fileRec || !fileRec.blob) {
       pagesWrap.innerHTML = '<div class="reader-msg">فایل اصلی این PDF در این دستگاه موجود نیست (احتمالاً از پشتیبان بدون فایل باینری بازیابی شده است).' +
@@ -1740,15 +1851,18 @@
     }
     const numPages = pdf.numPages;
     book.pdfPages = numPages;
+    const cssW = pdfPageCssWidth(state.pdfZoom);
     for (let i = 1; i <= numPages; i++) {
       const holder = document.createElement('div');
       holder.className = 'pdf-page';
       holder.id = 'pdf-page-' + i;
       holder.dataset.page = String(i);
+      holder.style.width = cssW + 'px';
       holder.innerHTML = '<div class="pdf-placeholder">صفحهٔ ' + faNum(i) + '</div>';
       pagesWrap.appendChild(holder);
     }
-    await renderPdfPageCanvas(1);
+    state.pdfRenderToken++;
+    await renderPdfPageCanvas(1, true);
     if (state.pdfObserver) { try { state.pdfObserver.disconnect(); } catch (e) {} }
     if ('IntersectionObserver' in window) {
       state.pdfObserver = new IntersectionObserver((entries) => {
@@ -1765,6 +1879,7 @@
     }
     state.currentPage = clamp(book.lastPage || 1, 1, numPages);
     applyPdfFilters();
+    applyPdfZoomLayout();
   }
 
   function pdfViewToggleVisible(book) {
@@ -3471,6 +3586,13 @@
     document.addEventListener('keydown', markActivity, { passive: true });
     document.addEventListener('pointerdown', markActivity, { passive: true });
 
+    /* تغییر اندازهٔ پنجره/چرخش گوشی: بازچینی اندازهٔ صفحه‌های PDF با حفظ درصد بزرگ‌نمایی */
+    window.addEventListener('resize', debounce(() => {
+      if (!state.currentBook || state.viewMode !== 'original' || !state.pdfDoc) return;
+      applyPdfZoomLayout();
+      rerenderPdfPages();
+    }, 200));
+
     /* انتخاب متن */
     document.addEventListener('mouseup', (e) => {
       if (e.target && e.target.closest && e.target.closest('#selection-bar, #hl-pop')) return;
@@ -3621,6 +3743,9 @@
       case 'reflow-yes': resolveReflow('yes'); break;
       case 'reflow-no': resolveReflow('no'); break;
       case 'back-to-original-pdf': switchViewMode('original'); break;
+      case 'pdf-zoom-in': setPdfZoom(clampPdfZoom(state.pdfZoom + PDF_ZOOM_STEP)); break;
+      case 'pdf-zoom-out': setPdfZoom(clampPdfZoom(state.pdfZoom - PDF_ZOOM_STEP)); break;
+      case 'pdf-zoom-reset': setPdfZoom(PDF_ZOOM_DEFAULT); break;
       case 'dismiss-pdf-notice': { const notice = $('#pdf-text-notice'); if (notice) notice.hidden = true; break; }
       case 'confirm-ok': resolveConfirm(true); break;
       case 'confirm-cancel': resolveConfirm(false); break;
