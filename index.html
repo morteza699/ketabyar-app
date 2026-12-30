@@ -152,6 +152,15 @@
 
       <div class="reader-body" id="reader-body">
         <div class="reader-scroll" id="reader-scroll">
+          <div id="pdf-text-notice" class="pdf-text-notice" hidden role="status">
+            <svg class="ic"><use href="#i-info"/></svg>
+            <div class="pdf-text-notice-body">
+              <strong>متن داخلی این PDF خوانا نیست</strong>
+              <p>لایهٔ متنی این PDF رمزگذاری قدیمی یا نامعتبر دارد؛ برای خواندن بی‌دردسر با ظاهر اصلی و فیلترهای بهبود باز شد.</p>
+            </div>
+            <button type="button" class="icon-btn notice-close" data-action="dismiss-pdf-notice" aria-label="بستن پیام"><svg class="ic"><use href="#i-close"/></svg></button>
+          </div>
+
           <div id="view-toggle" class="view-toggle" hidden role="tablist" aria-label="نوع نمایش">
             <button data-viewmode="reflow" class="is-active" role="tab">متن بازچینی‌شده</button>
             <button data-viewmode="original" role="tab">PDF اصلی</button>

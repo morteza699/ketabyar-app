@@ -44,6 +44,7 @@
     custom: 'سرویس سازگار با OpenAI',
   };
   const THEME_COLORS = { light: '#9A5B25', sepia: '#96551F', dark: '#1D1917', oled: '#000000' };
+  const PDF_MOJIBAKE_NOTICE = 'لایهٔ متنی این PDF رمزگذاری قدیمی یا نامعتبر دارد؛ برای خواندن بی‌دردسر با ظاهر اصلی و فیلترهای بهبود باز شد.';
 
   /* ─────────────── ابزارهای کوچک ─────────────── */
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -110,6 +111,29 @@
     const fa = (s.match(/[\u0600-\u06FF]/g) || []).length;
     const la = (s.match(/[A-Za-z]/g) || []).length;
     return fa >= la ? 'fa' : 'en';
+  }
+  function unitLabel(book) {
+    return book && book.format === 'pdf' ? 'صفحه' : 'فصل';
+  }
+  function applyReaderUnitLabels(book) {
+    const isPdf = !!(book && book.format === 'pdf');
+    const prevLabel = isPdf ? 'صفحهٔ قبلی' : 'فصل قبلی';
+    const nextLabel = isPdf ? 'صفحهٔ بعدی' : 'فصل بعدی';
+    const nav = $('#chapter-nav');
+    if (nav) nav.setAttribute('aria-label', isPdf ? 'پیمایش صفحه‌ها' : 'پیمایش فصل‌ها');
+    [['#btn-prev-chapter', prevLabel], ['#btn-next-chapter', nextLabel]].forEach(([sel, label]) => {
+      const btn = $(sel);
+      if (!btn) return;
+      const span = btn.querySelector('span');
+      if (span) span.textContent = label;
+      btn.setAttribute('aria-label', label);
+    });
+    [['#dock-prev', prevLabel], ['#dock-next', nextLabel]].forEach(([sel, label]) => {
+      const btn = $(sel);
+      if (!btn) return;
+      btn.setAttribute('aria-label', label);
+      btn.title = label;
+    });
   }
   function pickPalette(seed) {
     let h = 0;
@@ -710,6 +734,117 @@
     }
   }
 
+  /* ─────────────── دروازهٔ کیفیت لایهٔ متنی PDF (تشخیص Mojibake) ─────────────── */
+  const PDF_QUALITY_PERSIAN = '\u0621-\u064A\u067E\u0686\u0698\u06AF\u06A9\u06CC\u064B-\u065F';
+  const PDF_QUALITY_RE = {
+    persian: new RegExp('[' + PDF_QUALITY_PERSIAN + ']', 'g'),
+    latin: /[A-Za-z]/g,
+    digits: /[0-9\u06F0-\u06F9\u0660-\u0669]/g,
+    garbage: /['"\\|{}<>_=*+$^~`]/g,
+    punctuation: /[,.;:!?()\-]/g,
+    letter: new RegExp('[A-Za-z' + PDF_QUALITY_PERSIAN + ']'),
+    hardSym: /[\\|{}<>_=*+$^~`]/,
+    quote: /['"]/,
+    contraction: new RegExp('^[A-Za-z' + PDF_QUALITY_PERSIAN + ']+(?:[\'\u2019][A-Za-z' + PDF_QUALITY_PERSIAN + ']+)+$'),
+    boundaryTrimStart: /^["'()\[\].,;:!?\u00AB\u00BB\u201C\u201D\u2018\u2019]+/,
+    boundaryTrimEnd: /["'()\[\].,;:!?\u00AB\u00BB\u201C\u201D\u2018\u2019]+$/,
+  };
+
+  function isMixedPdfToken(tok) {
+    const t = String(tok || '');
+    if (!t || !PDF_QUALITY_RE.letter.test(t)) return false;
+    if (PDF_QUALITY_RE.hardSym.test(t)) return true;
+    if (PDF_QUALITY_RE.quote.test(t)) {
+      const core = t.replace(PDF_QUALITY_RE.boundaryTrimStart, '').replace(PDF_QUALITY_RE.boundaryTrimEnd, '');
+      if (PDF_QUALITY_RE.contraction.test(core)) return false;
+      if (!PDF_QUALITY_RE.quote.test(core)) {
+        const letters = core.match(new RegExp('[' + PDF_QUALITY_PERSIAN + 'A-Za-z]', 'g')) || [];
+        if (letters.length >= 2) return false;
+        if (core === 'I' || core === 'a' || core === 'A') return false;
+        return true;
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function assessPdfTextQuality(sampleText) {
+    const raw = typeof sampleText === 'string' ? sampleText : '';
+    const nonWs = raw.replace(/\s+/g, '');
+    const total = nonWs.length;
+    const tokens = raw.trim() ? raw.trim().split(/\s+/).filter(Boolean) : [];
+    const stats = {
+      totalChars: total,
+      totalTokens: tokens.length,
+      persianLetters: 0,
+      latinLetters: 0,
+      digits: 0,
+      garbageSymbols: 0,
+      punctuation: 0,
+      shortTokens: 0,
+      mixedAlphaSymTokens: 0,
+      persianRatio: 0,
+      latinRatio: 0,
+      letterRatio: 0,
+      garbageRatio: 0,
+      punctuationRatio: 0,
+      shortTokenRatio: 0,
+      mixedAlphaSymTokenRatio: 0,
+    };
+    if (!total) return { usable: false, reason: 'empty', stats: stats };
+
+    stats.persianLetters = (nonWs.match(PDF_QUALITY_RE.persian) || []).length;
+    stats.latinLetters = (nonWs.match(PDF_QUALITY_RE.latin) || []).length;
+    stats.digits = (nonWs.match(PDF_QUALITY_RE.digits) || []).length;
+    stats.garbageSymbols = (nonWs.match(PDF_QUALITY_RE.garbage) || []).length;
+    stats.punctuation = (nonWs.match(PDF_QUALITY_RE.punctuation) || []).length;
+    stats.shortTokens = tokens.filter((t) => t.length <= 2).length;
+    stats.mixedAlphaSymTokens = tokens.filter(isMixedPdfToken).length;
+
+    stats.persianRatio = stats.persianLetters / total;
+    stats.latinRatio = stats.latinLetters / total;
+    stats.letterRatio = (stats.persianLetters + stats.latinLetters) / total;
+    stats.garbageRatio = stats.garbageSymbols / total;
+    stats.punctuationRatio = stats.punctuation / total;
+    stats.shortTokenRatio = tokens.length ? stats.shortTokens / tokens.length : 0;
+    stats.mixedAlphaSymTokenRatio = tokens.length ? stats.mixedAlphaSymTokens / tokens.length : 0;
+
+    const isMojibake = (
+      stats.garbageRatio >= 0.08 ||
+      stats.mixedAlphaSymTokenRatio >= 0.18 ||
+      stats.letterRatio < 0.55 ||
+      (stats.persianRatio < 0.15 && stats.shortTokenRatio >= 0.45)
+    );
+    if (isMojibake) return { usable: false, reason: 'mojibake', stats: stats };
+    if (stats.letterRatio < 0.55) return { usable: false, reason: 'low_letters', stats: stats };
+    return { usable: true, reason: 'ok', stats: stats };
+  }
+
+  function samplePdfPagesText(pages, maxPages) {
+    const limit = maxPages || 8;
+    const parts = [];
+    for (const blocks of pages || []) {
+      const txt = (blocks || []).map((b) => (b && b.text) || '').join(' ').replace(/\s+/g, ' ').trim();
+      if (txt.replace(/\s+/g, '').length) parts.push(txt);
+      if (parts.length >= limit) break;
+    }
+    return parts.join('\n');
+  }
+
+  function sampleChaptersText(chapters, maxPages) {
+    const limit = maxPages || 8;
+    const parts = [];
+    for (const ch of chapters || []) {
+      const txt = ch && typeof ch.plain === 'string'
+        ? ch.plain
+        : ((ch && ch.blocks) || []).map((b) => (b && b.text) || '').join(' ');
+      const clean = String(txt || '').replace(/\s+/g, ' ').trim();
+      if (clean.replace(/\s+/g, '').length) parts.push(clean);
+      if (parts.length >= limit) break;
+    }
+    return parts.join('\n');
+  }
+
   function textItemsToBlocks(items, view) {
     const lines = [];
     let cur = null;
@@ -828,6 +963,7 @@
       hasReflow: !!meta.hasReflow,
       pdfPages: Number(meta.pdfPages) || 0,
       pdfHasText: !!meta.pdfHasText,
+      textQuality: meta.textQuality || null,
       language: meta.language || 'fa',
       totalChars: totalChars,
       chapterCount: chapters ? chapters.length : 0,
@@ -923,6 +1059,8 @@
     }
     const title = analysis.title || opts.titleFallback || 'PDF بدون نام';
     const author = analysis.author || '';
+    const sampleText = samplePdfPagesText(analysis.pages, 8);
+    const quality = assessPdfTextQuality(sampleText);
     const base = {
       title: title,
       author: author,
@@ -935,8 +1073,9 @@
       size: opts.blob.size,
       pdfPages: analysis.numPages,
       pdfHasText: analysis.hasText,
+      textQuality: quality.reason,
     };
-    if (analysis.hasText) {
+    if (analysis.hasText && quality.usable) {
       const choice = await askReflowConfirm(analysis.numPages);
       if (choice === 'yes') {
         const chapters = analysis.pages.map((blocks, i) => {
@@ -951,11 +1090,20 @@
         }));
         toast('کتاب «' + title + '» با نسخهٔ بازچینی‌شده اضافه شد ✓', 'success');
       } else {
-        const sampleText = analysis.pages.slice(0, 2).map((ps) => ps.map((b) => b.text).join(' ')).join(' ');
         await saveNewBook(Object.assign({}, base, {
           chapters: null, viewMode: 'original', hasReflow: false, language: detectLanguage(sampleText),
         }));
         toast('کتاب «' + title + '» با ظاهر اصلی PDF اضافه شد ✓', 'success');
+      }
+    } else if (analysis.hasText) {
+      // لایهٔ متنی خراب/رمزگذاری قدیمی است؛ هرگز بازچینی گمراه‌کننده پیشنهاد نمی‌شود
+      await saveNewBook(Object.assign({}, base, {
+        chapters: null, viewMode: 'original', hasReflow: false, language: detectLanguage(sampleText),
+      }));
+      if (quality.reason === 'mojibake') {
+        toast(PDF_MOJIBAKE_NOTICE, '', 6500);
+      } else {
+        toast('متن قابل استخراج این PDF کیفیت کافی ندارد؛ با ظاهر اصلی و فیلترهای بهبود باز شد ✓', 'success', 5200);
       }
     } else {
       await saveNewBook(Object.assign({}, base, {
@@ -1403,7 +1551,7 @@
     head.className = 'chapter-head';
     const eyebrow = document.createElement('div');
     eyebrow.className = 'chapter-eyebrow';
-    eyebrow.textContent = 'فصل ' + faNum(index + 1) + ' از ' + faNum(state.chapters.length);
+    eyebrow.textContent = unitLabel(book) + ' ' + faNum(index + 1) + ' از ' + faNum(state.chapters.length);
     const title = document.createElement('h1');
     title.className = 'chapter-title';
     title.textContent = ch.title;
@@ -1619,16 +1767,61 @@
     applyPdfFilters();
   }
 
-  async function showReflowView(opts) {
+  function pdfViewToggleVisible(book) {
+    return !!(book && book.format === 'pdf' && ((book.hasReflow && state.chapters.length > 0) || book.textQuality === 'mojibake'));
+  }
+
+  function updatePdfTextNotice() {
+    const el = $('#pdf-text-notice');
+    if (!el) return;
+    const book = state.currentBook;
+    const show = !!(book && book.format === 'pdf' && book.textQuality === 'mojibake' && state.viewMode === 'original');
+    el.hidden = !show;
+  }
+
+  async function showMojibakeReflowCard() {
     const book = state.currentBook;
     if (!book) return;
     state.viewMode = 'reflow';
-    const showToggle = book.format === 'pdf' && book.hasReflow && state.chapters.length > 0;
+    $('#view-toggle').hidden = !pdfViewToggleVisible(book);
+    $$('#view-toggle button').forEach((b) => b.classList.toggle('is-active', b.dataset.viewmode === 'reflow'));
+    $('#reader-content').hidden = false;
+    $('#pdf-view').hidden = true;
+    $('#chapter-nav').hidden = true;
+    $('#pdf-text-notice').hidden = true;
+    if (state.pdfObserver) { try { state.pdfObserver.disconnect(); } catch (e) {} state.pdfObserver = null; }
+    const sc = $('#reader-scroll');
+    if (sc) sc.scrollTop = 0;
+    const container = $('#reader-content');
+    container.dir = 'rtl';
+    container.innerHTML =
+      '<div class="mojibake-card" role="alert">' +
+        '<div class="mojibake-icon"><svg class="ic"><use href="#i-info"/></svg></div>' +
+        '<h2 class="mojibake-title">متن داخلی این PDF قابل خواندن نیست</h2>' +
+        '<p>لایهٔ متنی (ToUnicode) این PDF رمزگذاری قدیمی یا نامعتبر دارد؛ به همین دلیل متن استخراج‌شده حروف نامفهوم و به‌هم‌ریخته می‌شود و بازچینی آن بی‌فایده و آزاردهنده است.</p>' +
+        '<p>در نمای «PDF اصلی» می‌توانید همین کتاب را با ظاهر اصلی بخوانید و فیلترهای بهبود نمایش — کنتراست و وضوح، حذف زردی کاغذ، سپیا و دارک‌مود هوشمند — کاملاً آفلاین و بی‌دردسر کار می‌کنند.</p>' +
+        '<p>برای بازچینی کامل متن فارسیِ این فایل، به OCR آنلاین نیاز است (آفلاین انجام نمی‌شود).</p>' +
+        '<button type="button" class="btn btn-primary" id="mojibake-back-original" data-action="back-to-original-pdf"><svg class="ic"><use href="#i-back"/></svg><span>برگشت به PDF اصلی</span></button>' +
+      '</div>';
+    applyReaderUnitLabels(book);
+    updateBookmarkButton();
+    updateProgressUI();
+  }
+
+  async function showReflowView(opts) {
+    const book = state.currentBook;
+    if (!book) return;
+    if (book.format === 'pdf' && book.textQuality === 'mojibake') { await showMojibakeReflowCard(); return; }
+    state.viewMode = 'reflow';
+    const showToggle = pdfViewToggleVisible(book);
     $('#view-toggle').hidden = !showToggle;
     $$('#view-toggle button').forEach((b) => b.classList.toggle('is-active', b.dataset.viewmode === 'reflow'));
     $('#reader-content').hidden = false;
     $('#pdf-view').hidden = true;
     $('#chapter-nav').hidden = false;
+    const notice = $('#pdf-text-notice');
+    if (notice) notice.hidden = true;
+    applyReaderUnitLabels(book);
     if (state.pdfObserver) { try { state.pdfObserver.disconnect(); } catch (e) {} state.pdfObserver = null; }
     const sc = $('#reader-scroll');
     if (sc) sc.scrollTop = 0;
@@ -1650,11 +1843,13 @@
     const book = state.currentBook;
     if (!book) return;
     state.viewMode = 'original';
-    $('#view-toggle').hidden = !(book.format === 'pdf' && book.hasReflow && state.chapters.length > 0);
+    $('#view-toggle').hidden = !pdfViewToggleVisible(book);
     $$('#view-toggle button').forEach((b) => b.classList.toggle('is-active', b.dataset.viewmode === 'original'));
     $('#reader-content').hidden = true;
     $('#pdf-view').hidden = false;
     $('#chapter-nav').hidden = true;
+    applyReaderUnitLabels(book);
+    updatePdfTextNotice();
     await renderOriginalPdf();
     if (opts && opts.restore) {
       const p = book.lastPage || 1;
@@ -1679,6 +1874,8 @@
 
   function cleanupReaderSession() {
     stopReadingTimer();
+    const tp = $('#timer-pill');
+    if (tp) tp.classList.remove('is-tucked');
     stopTts();
     destroyPdfDoc();
     if (state.saveTimer) { clearTimeout(state.saveTimer); state.saveTimer = null; }
@@ -1708,6 +1905,21 @@
     state.drawerTab = 'toc';
     state.pdfEnhance = Object.assign({}, DEFAULT_PDF_ENHANCE, state.settings.pdfEnhance || {});
 
+    // بازبینی کیفیت متن برای رکوردهای قدیمی (v1) که با لایهٔ خراب وارد شده‌اند
+    if (book.format === 'pdf' && state.chapters.length) {
+      const q = assessPdfTextQuality(sampleChaptersText(state.chapters, 8));
+      if (q.reason === 'mojibake') {
+        book.textQuality = 'mojibake';
+        book.hasReflow = false;
+        book.viewMode = 'original';
+        dbPut('books', book).catch(() => {});
+        const qi = state.books.findIndex((b) => b.id === book.id);
+        if (qi >= 0) state.books[qi] = book;
+      } else if (!book.textQuality) {
+        book.textQuality = q.reason;
+      }
+    }
+
     let mode = book.viewMode || (book.format === 'pdf' ? 'original' : 'reflow');
     if (mode === 'reflow' && !state.chapters.length) mode = book.format === 'pdf' ? 'original' : 'reflow';
     if (mode === 'original' && book.format !== 'pdf') mode = 'reflow';
@@ -1720,7 +1932,10 @@
     $('#pdf-pages').innerHTML = '';
     $('#reader-content').innerHTML = '';
     applySettings();
+    applyReaderUnitLabels(book);
     updateTimerPill();
+    const pill = $('#timer-pill');
+    if (pill) pill.classList.remove('is-tucked');
     stopTts();
 
     try {
@@ -1755,6 +1970,8 @@
       await savePositionNow().catch(() => {});
     }
     stopReadingTimer();
+    const tp = $('#timer-pill');
+    if (tp) tp.classList.remove('is-tucked');
     stopTts();
     destroyPdfDoc();
     if (state.saveTimer) { clearTimeout(state.saveTimer); state.saveTimer = null; }
@@ -1818,7 +2035,7 @@
       if (bp) bp.disabled = i <= 0;
       if (bn) bn.disabled = i >= n - 1;
       const ci = $('#chapter-indicator');
-      if (ci) ci.textContent = n ? ('فصل ' + faNum(i + 1) + ' از ' + faNum(n)) : '';
+      if (ci) ci.textContent = n ? (unitLabel(state.currentBook) + ' ' + faNum(i + 1) + ' از ' + faNum(n)) : '';
     }
   }
 
@@ -1830,12 +2047,12 @@
     if (state.viewMode === 'original') {
       const total = book.pdfPages || 1;
       progress = clamp(state.currentPage / total, 0, 1);
-      sub = 'صفحهٔ ' + faNum(state.currentPage) + ' از ' + faNum(total);
+      sub = 'صفحه ' + faNum(state.currentPage) + ' از ' + faNum(total);
       const dp = $('#dock-progress-text');
       if (dp) dp.textContent = faNum(Math.round(progress * 100)) + '٪ · ' + sub;
     } else if (state.chapters.length) {
       progress = computeTextProgress();
-      sub = 'فصل ' + faNum(state.chapterIndex + 1) + ' از ' + faNum(state.chapters.length);
+      sub = unitLabel(book) + ' ' + faNum(state.chapterIndex + 1) + ' از ' + faNum(state.chapters.length);
       const dp = $('#dock-progress-text');
       if (dp) dp.textContent = faNum(Math.round(progress * 100)) + '٪ · ' + sub;
     } else {
@@ -2010,8 +2227,27 @@
   async function switchViewMode(mode) {
     const book = state.currentBook;
     if (!book || mode === state.viewMode) return;
-    if (mode === 'reflow' && !state.chapters.length) return;
     if (mode === 'original' && book.format !== 'pdf') return;
+    if (mode === 'reflow' && book.format === 'pdf' && state.chapters.length) {
+      const q = assessPdfTextQuality(sampleChaptersText(state.chapters, 8));
+      if (q.reason !== book.textQuality) {
+        book.textQuality = q.reason;
+        await dbPut('books', book);
+        const qi = state.books.findIndex((b) => b.id === book.id);
+        if (qi >= 0) state.books[qi] = book;
+      }
+    }
+    if (mode === 'reflow' && book.format === 'pdf' && book.textQuality === 'mojibake') {
+      hideSelectionBar();
+      hideHlPop();
+      stopTts();
+      await savePositionNow().catch(() => {});
+      await showMojibakeReflowCard();
+      updateBookmarkButton();
+      updateProgressUI();
+      return;
+    }
+    if (mode === 'reflow' && !state.chapters.length) return;
     hideSelectionBar();
     hideHlPop();
     stopTts();
@@ -2607,7 +2843,7 @@
       container.innerHTML = '<div class="drawer-empty">«' + escapeHtml(q) + '» در این کتاب پیدا نشد.</div>';
       return;
     }
-    let html = '<div class="search-count">' + faNum(results.length) + ' نتیجه در ' + faNum(new Set(results.map((r) => r.chapterIndex)).size) + ' فصل</div>';
+    let html = '<div class="search-count">' + faNum(results.length) + ' نتیجه در ' + faNum(new Set(results.map((r) => r.chapterIndex)).size) + ' ' + unitLabel(state.currentBook) + '</div>';
     results.forEach((r, i) => {
       html += '<button type="button" class="search-result" data-action="search-jump" data-idx="' + i + '">' +
         '<span class="sr-title">' + escapeHtml(state.chapters[r.chapterIndex].title) + '</span>' +
@@ -2627,7 +2863,7 @@
     body.innerHTML = list.map((bm) =>
       '<div class="list-card">' +
         '<button type="button" class="list-card-main" data-action="bookmark-jump" data-id="' + escapeAttr(bm.id) + '">' +
-          '<div class="list-card-top"><span class="list-card-chapter">' + escapeHtml(bm.chapterTitle || (bm.kind === 'page' ? 'صفحهٔ ' + faNum(bm.page) : 'فصل')) + '</span></div>' +
+          '<div class="list-card-top"><span class="list-card-chapter">' + escapeHtml(bm.chapterTitle || (bm.kind === 'page' ? 'صفحهٔ ' + faNum(bm.page) : unitLabel(book))) + '</span></div>' +
           '<div class="list-card-quote">' + escapeHtml(bm.text || '') + '</div>' +
           '<div class="list-card-meta">' + escapeHtml(faDateTime(bm.createdAt)) + '</div>' +
         '</button>' +
@@ -2649,7 +2885,7 @@
       return;
     }
     body.innerHTML = head + list.map((h) => {
-      const chTitle = (state.chapters[h.chapterIndex] && state.chapters[h.chapterIndex].title) || ('فصل ' + faNum(h.chapterIndex + 1));
+      const chTitle = (state.chapters[h.chapterIndex] && state.chapters[h.chapterIndex].title) || (unitLabel(book) + ' ' + faNum(h.chapterIndex + 1));
       return '<div class="list-card">' +
         '<button type="button" class="list-card-main" data-action="highlight-jump" data-id="' + escapeAttr(h.id) + '">' +
           '<div class="list-card-top"><span class="hl-dot ' + escapeAttr(h.color || 'yellow') + '"></span><span class="list-card-chapter">' + escapeHtml(chTitle) + '</span></div>' +
@@ -2681,7 +2917,7 @@
     for (const h of hls) {
       if (h.chapterIndex !== lastChapter) {
         const ch = state.chapters[h.chapterIndex];
-        md += '## ' + (ch ? ch.title : 'فصل ' + faNum(h.chapterIndex + 1)) + '\n\n';
+        md += '## ' + (ch ? ch.title : unitLabel(book) + ' ' + faNum(h.chapterIndex + 1)) + '\n\n';
         lastChapter = h.chapterIndex;
       }
       md += '- **[هایلایت ' + (colorFa[h.color] || 'زرد') + ']** «' + String(h.text || '').replace(/\n/g, ' ') + '»\n';
@@ -2988,7 +3224,7 @@
     if (!book) return;
     const ok = await confirmDialog({
       title: 'حذف کامل کتاب؟',
-      bodyHtml: 'کتاب «<strong>' + escapeHtml(book.title) + '</strong>» با <strong>فایل اصلی، فصل‌های بازچینی‌شده، نشانک‌ها، هایلایت‌ها، یادداشت‌ها و سؤال‌های صف هوش مصنوعی</strong> برای همیشه از این دستگاه حذف می‌شود. این کار برگشت‌پذیر نیست.',
+      bodyHtml: 'کتاب «<strong>' + escapeHtml(book.title) + '</strong>» با <strong>فایل اصلی، ' + unitLabel(book) + 'های بازچینی‌شده، نشانک‌ها، هایلایت‌ها، یادداشت‌ها و سؤال‌های صف هوش مصنوعی</strong> برای همیشه از این دستگاه حذف می‌شود. این کار برگشت‌پذیر نیست.',
       okText: 'حذف کامل',
       cancelText: 'انصراف',
       danger: true,
@@ -3211,6 +3447,15 @@
       readerScroll.addEventListener('scroll', () => {
         markActivity();
         if (!state.currentBook) return;
+        const pill = $('#timer-pill');
+        if (pill) {
+          pill.classList.add('is-tucked');
+          if (state.pillTuckTimer) clearTimeout(state.pillTuckTimer);
+          state.pillTuckTimer = setTimeout(() => {
+            state.pillTuckTimer = null;
+            pill.classList.remove('is-tucked');
+          }, 650);
+        }
         if (!$('#selection-bar').hidden) hideSelectionBar();
         if (!$('#hl-pop').hidden) hideHlPop();
         if (rafPending) return;
@@ -3375,6 +3620,8 @@
       case 'restore-sample': createSampleBookRecord(true).then(() => { closeModal($('#modal-add')); updateStorageDisplay(); }); break;
       case 'reflow-yes': resolveReflow('yes'); break;
       case 'reflow-no': resolveReflow('no'); break;
+      case 'back-to-original-pdf': switchViewMode('original'); break;
+      case 'dismiss-pdf-notice': { const notice = $('#pdf-text-notice'); if (notice) notice.hidden = true; break; }
       case 'confirm-ok': resolveConfirm(true); break;
       case 'confirm-cancel': resolveConfirm(false); break;
       case 'open-book': openBook(el.dataset.bookId); break;
@@ -3522,6 +3769,7 @@
       computeStorageUsage: computeStorageUsage,
       searchInBook: searchInBook,
       DB_NAME: DB_NAME,
+      assessPdfTextQuality: assessPdfTextQuality,
     };
   }
 
